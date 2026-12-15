@@ -2,45 +2,88 @@ import { site } from "@/data/site";
 import { projects } from "@/data/projects";
 import { useClock } from "@/hooks/useClock";
 
-const blips = [
-  { x: 104, y: 46, d: "0s" },
-  { x: 52, y: 70, d: "0.9s" },
-  { x: 96, y: 112, d: "1.7s" },
-  { x: 58, y: 118, d: "2.4s" },
+const PERIOD = 5; // seconds per sweep, matches --period in index.css
+const R = 76;
+
+// bearing in degrees clockwise from north, radius as a fraction of the dial
+const contacts = [
+  { bearing: 38, r: 0.62 },
+  { bearing: 112, r: 0.34 },
+  { bearing: 168, r: 0.78 },
+  { bearing: 236, r: 0.5 },
+  { bearing: 304, r: 0.7 },
 ];
+
+const pt = (bearing: number, radius: number) => {
+  const a = (bearing * Math.PI) / 180;
+  return { x: 80 + Math.sin(a) * radius, y: 80 - Math.cos(a) * radius };
+};
 
 function Radar() {
   return (
-    <svg data-cursor="precision" viewBox="0 0 160 160" className="h-36 w-36 shrink-0 sm:h-40 sm:w-40" role="img" aria-label="Decorative radar display">
-      <circle cx="80" cy="80" r="76" fill="var(--bg-elev)" stroke="var(--border-strong)" />
-      {[56, 36, 16].map((r) => (
-        <circle key={r} cx="80" cy="80" r={r} fill="none" stroke="var(--border)" />
-      ))}
-      <line x1="80" y1="4" x2="80" y2="156" stroke="var(--border)" />
-      <line x1="4" y1="80" x2="156" y2="80" stroke="var(--border)" />
-      {Array.from({ length: 36 }).map((_, i) => {
-        const a = (i * 10 * Math.PI) / 180;
-        const len = i % 9 === 0 ? 7 : 3;
-        return (
-          <line
-            key={i}
-            x1={80 + Math.sin(a) * 76}
-            y1={80 - Math.cos(a) * 76}
-            x2={80 + Math.sin(a) * (76 - len)}
-            y2={80 - Math.cos(a) * (76 - len)}
-            stroke="var(--border-strong)"
-          />
-        );
-      })}
-      <g className="radar-sweep">
-        <path d="M80 80 L80 4 A76 76 0 0 1 133.7 26.3 Z" fill="var(--accent)" opacity="0.18" />
-        <line x1="80" y1="80" x2="80" y2="4" stroke="var(--accent)" strokeWidth="1.5" />
-      </g>
-      {blips.map((b) => (
-        <circle key={b.d} className="radar-blip" cx={b.x} cy={b.y} r="2.6" fill="var(--accent)" style={{ animationDelay: b.d }} />
-      ))}
-      <circle cx="80" cy="80" r="2.5" fill="var(--text)" />
-    </svg>
+    <div
+      data-cursor="precision"
+      className="radar relative h-36 w-36 shrink-0 sm:h-44 sm:w-44"
+      role="img"
+      aria-label="Decorative radar display"
+    >
+      {/* dial: face, range rings, crosshair */}
+      <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="radar-face" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="var(--accent)" stopOpacity="0.07" />
+            <stop offset="1" stopColor="var(--bg-elev)" stopOpacity="1" />
+          </radialGradient>
+        </defs>
+        <circle cx="80" cy="80" r={R} fill="url(#radar-face)" stroke="var(--border-strong)" />
+        {[0.75, 0.5, 0.25].map((f) => (
+          <circle key={f} cx="80" cy="80" r={R * f} fill="none" stroke="var(--border-strong)" strokeOpacity="0.7" strokeDasharray={f === 0.5 ? "2 3" : undefined} />
+        ))}
+        <line x1="80" y1={80 - R} x2="80" y2={80 + R} stroke="var(--border-strong)" strokeOpacity="0.7" />
+        <line x1={80 - R} y1="80" x2={80 + R} y2="80" stroke="var(--border-strong)" strokeOpacity="0.7" />
+        {[45, 135].map((d) => {
+          const p = pt(d, R), q = pt(d + 180, R);
+          return <line key={d} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--border)" strokeDasharray="2 4" />;
+        })}
+      </svg>
+
+      <div className="radar-sweep" aria-hidden="true" />
+
+      {/* bezel, bearing labels, contacts */}
+      <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        {Array.from({ length: 72 }).map((_, i) => {
+          const d = i * 5;
+          const len = d % 30 === 0 ? 7 : d % 10 === 0 ? 4 : 2;
+          const p = pt(d, R), q = pt(d, R - len);
+          return <line key={d} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={d % 90 === 0 ? "var(--accent)" : "var(--border-strong)"} strokeWidth={d % 90 === 0 ? 1.4 : 1} />;
+        })}
+        {[
+          ["N", 0],
+          ["E", 90],
+          ["S", 180],
+          ["W", 270],
+        ].map(([l, d]) => {
+          const p = pt(d as number, R - 15);
+          return (
+            <text key={l} x={p.x} y={p.y + 2.6} textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill={l === "N" ? "var(--accent)" : "var(--text-muted)"}>
+              {l}
+            </text>
+          );
+        })}
+        {contacts.map((c) => {
+          const p = pt(c.bearing, R * c.r);
+          const delay = `${(c.bearing / 360) * PERIOD - PERIOD}s`;
+          return (
+            <g key={c.bearing}>
+              <circle className="radar-ring" cx={p.x} cy={p.y} r="3" fill="none" stroke="var(--accent)" style={{ animationDelay: delay }} />
+              <circle className="radar-blip" cx={p.x} cy={p.y} r="2.4" fill="var(--accent)" style={{ animationDelay: delay, filter: "drop-shadow(0 0 3px var(--accent))" }} />
+            </g>
+          );
+        })}
+        <circle cx="80" cy="80" r="2.6" fill="var(--text)" />
+        <circle cx="80" cy="80" r="5.5" fill="none" stroke="var(--accent)" strokeOpacity="0.6" />
+      </svg>
+    </div>
   );
 }
 
