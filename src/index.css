@@ -1,41 +1,289 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap");
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "tailwindcss";
+@import "./styles/cursors.generated.css";
+@import "lenis/dist/lenis.css";
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ───────── Design tokens ─────────
+   All colours live here as CSS variables so the dark/light themes
+   swap with a single attribute: <html data-theme="dark|light">. */
+
+:root,
+[data-theme="dark"] {
+  --bg: #070b14;
+  --bg-elev: #0d1424;
+  --panel: rgb(13 20 36 / 0.82);
+  --border: #1f2c47;
+  --border-strong: #2f4268;
+  --text: #f1f5fb; /* 17:1 on --bg */
+  --text-muted: #b4c0d6; /* 10:1 on --bg */
+  --accent: #22d3ee; /* cyan */
+  --accent-ink: #04141a; /* text on accent */
+  --accent-2: #a78bfa; /* violet */
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --grid: rgb(120 160 255 / 0.06);
+  --glow: rgb(34 211 238 / 0.35);
+}
+
+[data-theme="light"] {
+  --bg: #f5f7fb;
+  --bg-elev: #ffffff;
+  --panel: rgb(255 255 255 / 0.9);
+  --border: #d5ddec;
+  --border-strong: #a9b8d4;
+  --text: #0b1220; /* 17:1 on --bg */
+  --text-muted: #3d4b66; /* 8:1 on --bg */
+  --accent: #0369a1;
+  --accent-ink: #ffffff;
+  --accent-2: #6d28d9;
+  --ok: #15803d;
+  --warn: #b45309;
+  --grid: rgb(15 40 90 / 0.06);
+  --glow: rgb(3 105 161 / 0.25);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-panel: var(--panel);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent2: var(--accent-2);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ───────── Base ───────── */
+
+html {
   scroll-behavior: smooth;
-  font-family: "Space Grotesk", sans-serif;
+  scroll-padding-top: 4.5rem; /* fixed status bar */
 }
 
 body {
-  margin: 0px !important;
-  padding: 0;
-  font-family: "Space Grotesk", sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* width */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 80px;
+/* Page backdrop sits BEHIND content (z -1) and never overlaps text. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, rgb(34 211 238 / 0.1), transparent 60%),
+    radial-gradient(50rem 28rem at 95% 5%, rgb(167 139 250 / 0.1), transparent 60%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 48px 48px;
 }
 
-/* Track */
-::-webkit-scrollbar-track {
-  background: #222a35;
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-/* Handle */
-::-webkit-scrollbar-thumb {
-  background: #575c66;
-  border-radius: 6px;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-  background: #626970;
+/* ───────── Cursors ─────────
+   Static pixel cursors everywhere on mouse devices (also the reduced-motion
+   fallback). The animated sprite (AnimatedCursor) hides these once active. */
+@media (pointer: fine) {
+  html { cursor: url("/cursors/normal.cur"), auto; }
+  a, button, summary, label, select, [role="option"], [role="button"] {
+    cursor: url("/cursors/link.cur"), pointer;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), textarea {
+    cursor: url("/cursors/text.cur"), text;
+  }
+  [data-cursor="help"] { cursor: url("/cursors/help.cur"), help; }
+  [data-cursor="precision"] { cursor: url("/cursors/precision.cur"), crosshair; }
+  [data-cursor="handwriting"] { cursor: url("/cursors/handwriting.cur"), text; }
+  [data-cursor="alternate"] { cursor: url("/cursors/alternate.cur"), pointer; }
+  [data-cursor="person"] { cursor: url("/cursors/person.cur"), pointer; }
+  [data-cursor="pin"] { cursor: url("/cursors/pin.cur"), pointer; }
+  [data-cursor="move"] { cursor: url("/cursors/move.cur"), move; }
+  [data-cursor="vertical"] { cursor: url("/cursors/vertical.cur"), ns-resize; }
+  [data-cursor="horizontal"] { cursor: url("/cursors/horizontal.cur"), ew-resize; }
+  [data-cursor="diagonal1"] { cursor: url("/cursors/diagonal1.cur"), nwse-resize; }
+  [data-cursor="diagonal2"] { cursor: url("/cursors/diagonal2.cur"), nesw-resize; }
+  [data-cursor="busy"] { cursor: url("/cursors/busy.cur"), wait; }
+  [aria-busy="true"], [aria-busy="true"] * { cursor: url("/cursors/working.cur"), progress; }
+  :disabled, [aria-disabled="true"] { cursor: url("/cursors/unavailable.cur"), not-allowed; }
+}
+html.sprite-cursor,
+html.sprite-cursor * {
+  cursor: none !important;
 }
 
-::-webkit-backdrop-filter {
-  backdrop-filter: blur(3px) saturate(106%);
+/* ───────── Reusable component classes ───────── */
+
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+/* Spotlight that tracks the pointer inside a hovered panel (decorative, low alpha, under text) */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(34 211 238 / 0.09), transparent 70%);
+}
+.panel:hover::after { opacity: 1; }
+.panel { isolation: isolate; }
+
+@keyframes blink { 50% { opacity: 0; } }
+.caret {
+  display: inline-block;
+  width: 0.6ch;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+.panel:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--border-strong), 0 12px 40px -12px var(--glow);
+}
+
+/* Signature: HUD corner brackets on top-left / bottom-right of panels.
+   Decorative only, sits in the padding gutter, never over text. */
+.hud::before,
+.hud::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  transition: width 0.25s, height 0.25s;
+}
+.hud::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+.hud::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+.hud:hover::before, .hud:hover::after { width: 28px; height: 28px; }
+
+/* Radar ping ring used by the live status dot */
+@keyframes ping-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--ok);
+  animation: ping-ring 1.8s ease-out infinite;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.gradient-text {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.btn-primary {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 0 8px 30px -8px var(--glow);
+}
+
+/* Military HUD details (decorative) */
+.hazard {
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px);
+  opacity: 0.55;
+}
+.ruler {
+  height: 8px;
+  max-width: 22rem;
+  border-bottom: 1px solid var(--border-strong);
+  background:
+    repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 40px) bottom / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat;
+}
+@keyframes sweep { to { transform: rotate(360deg); } }
+.radar-sweep { transform-origin: 80px 80px; animation: sweep 5s linear infinite; }
+@keyframes blip { 0%, 100% { opacity: 0.25; } 15% { opacity: 1; } }
+.radar-blip { animation: blip 5s linear infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+.status-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ok);
+  box-shadow: 0 0 10px var(--ok);
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

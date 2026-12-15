@@ -1,0 +1,192 @@
+// DRAFT CONTENT: wording marked DRAFT is written from the brief, not from
+// details you supplied. Replace it with the real story before launch.
+
+export type Project = {
+  id: string;
+  code: string; // case file number shown on the card
+  title: string;
+  summary: string;
+  status: "LIVE" | "DELIVERED" | "PROTOTYPE" | "PLANNED";
+  role: string;
+  stack: string[];
+  problem: string;
+  built: string[];
+  /** Optional: who uses the system and what each role can do. */
+  roles?: { name: string; can: string }[];
+  /** Optional: short list of security measures worth showing a client. */
+  security?: string[];
+  result: string;
+  screenshot?: string; // single image in /public, e.g. "/shots/name.webp"
+  /** Several screens: shown as a gallery with thumbnails. Takes priority over `screenshot`. */
+  screenshots?: { src: string; alt: string; caption: string }[];
+  live?: string;
+  github?: string;
+  /** "request" = code stays private; shows a "Request source access" button instead of a GitHub link. */
+  sourceAccess?: "request";
+  /** Optional "Try it" box for projects with a hosted demo. */
+  demo?: {
+    url: string;
+    intro: string;
+    logins: { as: string; email: string }[];
+    password?: string; // shown with a copy button when set
+    passwordNote?: string; // fallback text when no password is shown
+    steps: { as: string; text: string }[];
+  };
+};
+
+export const projects: Project[] = [
+  {
+    id: "hemoglobe",
+    code: "M-001",
+    title: "HemoGlobe",
+    summary:
+      "Emergency blood logistics: hospitals request blood, blood banks with stock accept, a courier delivers it, and everyone follows the delivery on a live map.",
+    status: "LIVE",
+    role: "Full-stack developer",
+    stack: ["PHP 8", "MySQL / MariaDB", "Bootstrap 5", "Leaflet + OpenStreetMap", "Chart.js", "DataTables", "PHPMailer"],
+    problem:
+      "Getting blood to a hospital in an emergency means coordinating three parties: the hospital that needs it, a blood bank with the right stock, and a courier. Requests are slow to place, nobody can see what's available, and once the blood is on the road nobody can see where it is.",
+    built: [
+      "A request flow end to end: the hospital asks for a blood type, units and urgency; blood banks that can supply it see the request (urgent and nearest first) and accept it.",
+      "Live delivery tracking on a map for everyone involved. Couriers need no account: they open a private, signed link and share their location.",
+      "Hospital and blood bank search from OpenStreetMap at registration, so facilities are found, not typed in.",
+      "An admin console to approve registrations, manage facilities and couriers, assign deliveries, see all stock, and sign in as a facility for support.",
+      "Searchable, exportable tables, stock charts, password reset by email, and light and dark themes.",
+      "Written in plain PHP 8 with no framework, on MySQL through PDO, so it runs on ordinary shared hosting.",
+    ],
+    roles: [
+      { name: "Hospital", can: "Request blood (type, units, urgency), track the courier, confirm receipt." },
+      { name: "Blood bank", can: "Keep stock up to date, see the requests it can supply, accept them." },
+      { name: "Admin", can: "Approve registrations, manage facilities and couriers, assign deliveries, see all stock." },
+      { name: "Courier", can: "Opens a private link and shares their location. No account needed." },
+    ],
+    security: [
+      "Prepared statements and bcrypt-hashed passwords",
+      "CSRF tokens on every form",
+      "Role checks on every endpoint",
+      "Login rate limiting",
+      "Signed courier links",
+      "Only hashes of remember and reset tokens are stored",
+    ],
+    result:
+      "A complete working platform, deployed live on free hosting. You can sign in as a hospital or a blood bank and watch a delivery play out on the map.",
+    screenshots: [
+      {
+        src: "/shots/hemoglobe-hospital.webp",
+        alt: "HemoGlobe hospital portal showing blood requests with urgency and status",
+        caption: "Hospital portal: request blood and follow every request from raised to delivered.",
+      },
+      {
+        src: "/shots/hemoglobe-admin-overview.webp",
+        alt: "HemoGlobe admin overview with dispatch volume chart, pending approvals and network blood stock",
+        caption: "Admin overview: dispatch volume, pending approvals and network-wide stock.",
+      },
+      {
+        src: "/shots/hemoglobe-dispatches.webp",
+        alt: "HemoGlobe active dispatches table with assign courier, track and mark delivered actions",
+        caption: "Dispatch board: assign a courier, track the delivery, mark it delivered.",
+      },
+      {
+        src: "/shots/hemoglobe-login.webp",
+        alt: "HemoGlobe sign-in page",
+        caption: "Sign-in, with password reset and organisation registration.",
+      },
+    ],
+    live: "https://hemoglobe.42web.io/login",
+    github: undefined,
+    sourceAccess: "request",
+    demo: {
+      url: "https://hemoglobe.42web.io/login",
+      intro:
+        "Try the live app with a demo account. Hospitals request blood, blood banks accept, and couriers deliver with live tracking.",
+      logins: [
+        { as: "Hospital", email: "hospital@demo.test" },
+        { as: "Blood bank", email: "bank@demo.test" },
+      ],
+      password: "demodata@453", // same for both demo accounts
+      steps: [
+        {
+          as: "Hospital",
+          text: "Request blood, open Track on the delivery that's on the way, and click Play demo ride.",
+        },
+        { as: "Blood bank", text: "See the stock and accept the incoming request." },
+      ],
+    },
+  },
+  // ---- Planned: written from the project briefs. No results are claimed until they are built. ----
+  {
+    id: "clinic-billing",
+    code: "M-002",
+    title: "Clinic Appointment and Billing System",
+    summary: "Appointments, patient records and invoicing for a small clinic, in plain PHP 8 with no framework.",
+    status: "PLANNED",
+    role: "Full-stack developer",
+    stack: ["PHP 8", "MySQL", "PDO", "Sessions"],
+    // DRAFT: the problem is inferred from the brief
+    problem:
+      "Small clinics often juggle a paper appointment book, loose patient notes and separate billing. Double-bookings happen, and unpaid balances are easy to lose track of.",
+    built: [
+      "Patient records with search and visit history.",
+      "Doctor schedules and appointment booking that prevents double-booking.",
+      "Visit notes written by the doctor.",
+      "An invoice per visit, recorded payments, outstanding balances and a printable invoice.",
+      "A dashboard with today's appointments and this month's revenue.",
+    ],
+    roles: [
+      { name: "Admin", can: "Manages users, doctors and the whole system." },
+      { name: "Doctor", can: "Sees their schedule, writes visit notes." },
+      { name: "Receptionist", can: "Registers patients, books appointments, takes payments." },
+    ],
+    security: [
+      "Prepared statements on every query",
+      "Hashed passwords and role-based access",
+      "CSRF tokens on all forms",
+      "Input validation and output escaping",
+    ],
+    result: "Planned. The build starts soon; progress, screenshots and a live demo will be added here.",
+    sourceAccess: "request",
+  },
+  {
+    id: "invoicing-api",
+    code: "M-003",
+    title: "Freelancer Invoicing API",
+    summary: "A REST API for freelancers to manage clients, invoices, payments and expenses, built with Laravel.",
+    status: "PLANNED",
+    role: "Backend developer",
+    stack: ["Laravel", "MySQL", "Sanctum", "dompdf", "Queues"],
+    // DRAFT: the problem is inferred from the brief
+    problem:
+      "Freelancers track clients, invoices and expenses across spreadsheets and chat threads, which makes it hard to see who still owes what or how the month went.",
+    built: [
+      "Token-based sign-in with Sanctum, and per-user data isolation using policies.",
+      "Clients, invoices with line items, tax, discount, statuses and automatic numbering.",
+      "Partial payments recorded against an invoice, and expenses with categories.",
+      "Reports: income against expenses by month, top clients and outstanding totals.",
+      "PDF invoices, invoices sent by queued email, and a scheduled job that marks overdue invoices.",
+      "Validation with Form Requests, API Resources, pagination, consistent JSON errors and feature tests.",
+    ],
+    result: "Planned. The build starts soon; the API docs and a Postman collection will be added here.",
+    sourceAccess: "request",
+  },
+  {
+    id: "invoicing-dashboard",
+    code: "M-004",
+    title: "Invoicing Dashboard (React)",
+    summary: "A React front end for the Freelancer Invoicing API: dashboard, clients, invoices and expenses.",
+    status: "PLANNED",
+    role: "Frontend developer",
+    stack: ["React", "Vite", "TanStack Query", "React Router", "Recharts", "Zod"],
+    // DRAFT: the problem is inferred from the brief
+    problem:
+      "An API on its own is hard to use. Freelancers need one clear screen for what is outstanding and what was paid, plus quick ways to add clients and invoices.",
+    built: [
+      "A dashboard with outstanding, paid this month and expenses, and a monthly income against expenses chart.",
+      "Clients with search and an add / edit form, and invoices with status filters.",
+      "An invoice form with dynamic line items and live totals, a detail page with PDF download and a record-payment form.",
+      "Expenses with a category filter, forms that show the API's validation errors, and protected routes with automatic logout.",
+      "Loading, empty and error states on every page, a responsive layout and light and dark mode.",
+    ],
+    result: "Planned. It is built after the API; a live demo will be added here.",
+    sourceAccess: "request",
+  },
+];

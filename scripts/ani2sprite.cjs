@@ -1,0 +1,127 @@
+// Converts Windows .ani cursors to PNG sprite strips + generated CSS + TS manifest.
+// usage: node ani2sprite.cjs <windowsDir> <staticDir> <projectRoot>
+const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
+
+const [winDir, staticDir, root] = process.argv.slice(2);
+
+// name used on the site -> file stem in the theme
+const MAP = {
+  normal: "Normal", link: "Link", text: "Text", working: "Working", busy: "Busy",
+  help: "Help", unavailable: "Unavailable", precision: "Precision", handwriting: "Handwriting",
+  alternate: "Alternate", person: "Person", pin: "Pin", move: "Move",
+  vertical: "Vertical", horizontal: "Horizontal", diagonal1: "Diagonal1", diagonal2: "Diagonal2",
+};
+
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+const crc32 = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function chunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const td = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+  return Buffer.concat([len, td, crc]);
+}
+function encodePng(w, h, rgba) {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 4 + 1)] = 0; rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4); }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+}
+
+// Decode one ICO/CUR image (BMP DIB) to RGBA. Returns {w,h,rgba,hx,hy}
+function decodeCur(b) {
+  if (b.readUInt16LE(2) !== 2 && b.readUInt16LE(2) !== 1) throw new Error("not ico/cur");
+  const w0 = b[6] || 256, hx = b.readUInt16LE(10), hy = b.readUInt16LE(12), off = b.readUInt32LE(18);
+  if (b.readUInt32LE(off) !== 40) throw new Error("PNG/other DIB not supported");
+  const w = b.readInt32LE(off + 4), h = Math.abs(b.readInt32LE(off + 8)) / 2, bits = b.readUInt16LE(off + 14);
+  let clr = b.readUInt32LE(off + 32); if (!clr && bits <= 8) clr = 1 << bits;
+  const palOff = off + 40, pixOff = palOff + clr * 4;
+  const rowBytes = (Math.floor((w * bits + 31) / 32)) * 4, maskRow = (Math.floor((w + 31) / 32)) * 4;
+  const maskOff = pixOff + rowBytes * h;
+  const rgba = Buffer.alloc(w * h * 4);
+  let anyAlpha = false;
+  for (let y = 0; y < h; y++) {
+    const sy = h - 1 - y;
+    for (let x = 0; x < w; x++) {
+      let r, g, bl, a = 255; const o = (y * w + x) * 4;
+      if (bits === 32) { const p = pixOff + sy * rowBytes + x * 4; bl = b[p]; g = b[p + 1]; r = b[p + 2]; a = b[p + 3]; if (a) anyAlpha = true; }
+      else if (bits === 24) { const p = pixOff + sy * rowBytes + x * 3; bl = b[p]; g = b[p + 1]; r = b[p + 2]; }
+      else {
+        let idx;
+        if (bits === 8) idx = b[pixOff + sy * rowBytes + x];
+        else if (bits === 4) { const v = b[pixOff + sy * rowBytes + (x >> 1)]; idx = x & 1 ? v & 15 : v >> 4; }
+        else { const v = b[pixOff + sy * rowBytes + (x >> 3)]; idx = (v >> (7 - (x & 7))) & 1; }
+        const p = palOff + idx * 4; bl = b[p]; g = b[p + 1]; r = b[p + 2];
+      }
+      rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = bl; rgba[o + 3] = a;
+    }
+  }
+  // AND mask (1 = transparent) unless the image has real 32-bit alpha
+  if (bits !== 32 || !anyAlpha) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const m = (b[maskOff + (h - 1 - y) * maskRow + (x >> 3)] >> (7 - (x & 7))) & 1;
+      rgba[(y * w + x) * 4 + 3] = m ? 0 : 255;
+    }
+  }
+  return { w, h, rgba, hx, hy };
+}
+
+function parseAni(buf) {
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "ACON") throw new Error("not ANI");
+  const out = { frames: [], rates: null, seq: null, jif: 6 };
+  const walk = (p, end) => {
+    while (p < end - 8) {
+      const id = buf.toString("ascii", p, p + 4), sz = buf.readUInt32LE(p + 4), d = p + 8;
+      if (id === "anih") out.jif = buf.readUInt32LE(d + 28);
+      else if (id === "rate") { out.rates = []; for (let i = 0; i < sz / 4; i++) out.rates.push(buf.readUInt32LE(d + i * 4)); }
+      else if (id === "seq ") { out.seq = []; for (let i = 0; i < sz / 4; i++) out.seq.push(buf.readUInt32LE(d + i * 4)); }
+      else if (id === "LIST" && buf.toString("ascii", d, d + 4) === "fram") walk(d + 4, d + sz);
+      else if (id === "icon") out.frames.push(decodeCur(buf.subarray(d, d + sz)));
+      p = d + sz + (sz & 1);
+    }
+  };
+  walk(12, buf.length);
+  return out;
+}
+
+const pngDir = path.join(root, "public", "cursors");
+fs.mkdirSync(pngDir, { recursive: true });
+let css = "/* GENERATED by ani2sprite.cjs from the theme's .ani files. Do not edit by hand. */\n";
+const manifest = {};
+
+for (const [key, stem] of Object.entries(MAP)) {
+  const ani = parseAni(fs.readFileSync(path.join(winDir, stem + ".ani")));
+  const n = ani.frames.length, fw = Math.max(...ani.frames.map((f) => f.w)), fh = Math.max(...ani.frames.map((f) => f.h));
+  const sheet = Buffer.alloc(fw * n * fh * 4);
+  ani.frames.forEach((f, i) => {
+    for (let y = 0; y < f.h; y++) f.rgba.copy(sheet, (y * fw * n + i * fw) * 4, y * f.w * 4, (y + 1) * f.w * 4);
+  });
+  fs.writeFileSync(path.join(pngDir, key + ".png"), encodePng(fw * n, fh, sheet));
+
+  const seq = ani.seq || ani.frames.map((_, i) => i);
+  const rates = ani.rates || seq.map(() => ani.jif);
+  const total = rates.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  let kf = "";
+  seq.forEach((fi, i) => { kf += `${((acc / total) * 100).toFixed(3)}%{background-position:-${fi * fw}px 0}`; acc += rates[i]; });
+  css += `@keyframes cur-${key}{${kf}}\n`;
+  css += `.cs-${key}{width:${fw}px;height:${fh}px;background:url(/cursors/${key}.png) 0 0/${fw * n}px ${fh}px no-repeat;animation:cur-${key} ${(total / 60).toFixed(3)}s step-end infinite}\n`;
+  manifest[key] = { w: fw, h: fh, hotspot: [ani.frames[0].hx, ani.frames[0].hy] };
+
+  const cur = path.join(staticDir, stem + ".cur");
+  if (fs.existsSync(cur)) fs.copyFileSync(cur, path.join(pngDir, key + ".cur"));
+  console.log(key.padEnd(12), n + " frames", fw + "x" + fh, "hotspot", manifest[key].hotspot.join(","), (total / 60 * 1000 / n).toFixed(0) + "ms/frame");
+}
+
+fs.mkdirSync(path.join(root, "src", "styles"), { recursive: true });
+fs.writeFileSync(path.join(root, "src", "styles", "cursors.generated.css"), css);
+fs.writeFileSync(
+  path.join(root, "src", "data", "cursorStates.ts"),
+  `// GENERATED by ani2sprite.cjs. Hotspots are read from the theme's .ani files.\nexport const CURSOR_STATES = ${JSON.stringify(manifest, null, 2)} as const;\nexport type CursorKind = keyof typeof CURSOR_STATES;\n`,
+);
+console.log("done");
