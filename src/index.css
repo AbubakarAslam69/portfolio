@@ -249,9 +249,13 @@ html.sprite-cursor * {
 /* Military HUD details (decorative) */
 .hazard {
   height: 6px;
-  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px);
+  /* A square tile of 16px * sqrt(2) holds exactly two stripe periods, so sliding it
+     by one tile width loops seamlessly. */
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px) 0 0 / 22.627px 22.627px;
   opacity: 0.55;
+  animation: hazard-scroll 1.4s linear infinite;
 }
+@keyframes hazard-scroll { to { background-position-x: 22.627px; } }
 .ruler {
   height: 8px;
   max-width: 22rem;
