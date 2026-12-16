@@ -82,8 +82,8 @@ export const projects: Project[] = [
     },
     versions: [
       { name: "Core PHP", available: true, note: "PHP 8, no framework. This is the live demo." },
-      { name: "Laravel 13", available: true, note: "Blade port, needs PHP 8.3+. Does not yet include the newest changes such as lite mode and offline icons." },
-      { name: ".NET", available: false, note: "Not available yet." },
+      { name: "Laravel 13", available: true, note: "Blade port, needs PHP 8.4+. Does not yet include the newest changes such as lite mode and offline icons." },
+      { name: ".NET 10", available: true, note: "Port built on SDK 10.0.403 with 0 errors. 57 pages render the same HTML as the PHP version, apart from intended changes." },
     ],
     rolesTitle: "Who it's for",
     roles: [

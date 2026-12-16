@@ -100,9 +100,10 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-mono text-xs tracking-widest text-muted">CASE FILE {project.code}</span>
           <span
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider ${badge[project.status]}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider ${badge[project.status]} ${project.status === "LIVE" ? "live-badge" : ""}`}
           >
-            ● {project.status}
+            {project.status === "LIVE" ? <span className="status-dot" aria-hidden="true" /> : <span aria-hidden="true">●</span>}
+            <span className={project.status === "LIVE" ? "live-text" : undefined}>{project.status}</span>
           </span>
         </div>
         <h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">{project.title}</h3>

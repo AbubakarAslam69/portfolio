@@ -20,7 +20,7 @@ export default function DemoBox({ demo }: { demo: Demo }) {
   return (
     <aside className="panel hud p-5 sm:p-6" aria-label="Try the live demo">
       <p className="label flex items-center gap-2">
-        <span className="status-dot" aria-hidden="true" /> Try it live
+        <span className="status-dot" aria-hidden="true" /> <span className="live-text">Try it live</span>
       </p>
       <p className="mt-3 text-muted">{demo.intro}</p>
 

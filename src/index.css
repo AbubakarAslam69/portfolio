@@ -295,6 +295,21 @@ html.sprite-cursor * {
 }
 .radar-ring { transform-box: fill-box; transform-origin: center; animation: blip-ring var(--period) ease-out infinite; }
 
+/* "Live" wording: a light band sweeps across the text, and the LIVE badge breathes. */
+.live-text {
+  background: linear-gradient(100deg, currentColor 0 40%, var(--text) 50%, currentColor 60% 100%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: live-shine 2.6s linear infinite;
+}
+@keyframes live-shine { to { background-position: 0 0; } }
+.live-badge { animation: live-glow 1.8s ease-in-out infinite; }
+@keyframes live-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 14px -2px currentColor; }
+}
+
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.35; transform: scale(0.8); }
