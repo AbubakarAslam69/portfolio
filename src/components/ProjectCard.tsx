@@ -8,6 +8,7 @@ const badge: Record<Project["status"], string> = {
   LIVE: "border-ok text-ok",
   DELIVERED: "border-accent text-accent",
   PROTOTYPE: "border-warn text-warn",
+  "IN PROGRESS": "border-warn text-warn",
   PLANNED: "border-line-strong text-muted",
 };
 
@@ -86,7 +87,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
   const [open, setOpen] = useState(defaultOpen);
   const reduce = useReducedMotion();
   const panelId = useId();
-  const planned = project.status === "PLANNED";
+  const inProgress = project.status === "IN PROGRESS" || project.status === "PLANNED"; // not finished yet
 
   return (
     <article className="panel hud">
@@ -143,7 +144,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                     <dd className="mt-2">{project.problem}</dd>
                   </div>
                   <div>
-                    <dt className="label">{planned ? "What it will do" : "What I built"}</dt>
+                    <dt className="label">{inProgress ? "What it will do" : "What I built"}</dt>
                     <dd className="mt-2">
                       <ul className="list-disc space-y-1.5 pl-5 marker:text-accent">
                         {project.built.map((b) => (
@@ -153,7 +154,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                     </dd>
                   </div>
                   <div>
-                    <dt className="label">{planned ? "Status" : "The result"}</dt>
+                    <dt className="label">{inProgress ? "Status" : "The result"}</dt>
                     <dd className="mt-2">{project.result}</dd>
                   </div>
                   <div>
@@ -192,7 +193,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-display font-bold">{v.name}</span>
                               <span
-                                className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${v.available ? badge.LIVE : badge.PLANNED}`}
+                                className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${v.available ? badge.LIVE : "border-line-strong text-muted"}`}
                               >
                                 {v.available ? "Available" : "Not yet"}
                               </span>

@@ -6,7 +6,7 @@ export type Project = {
   code: string; // case file number shown on the card
   title: string;
   summary: string;
-  status: "LIVE" | "DELIVERED" | "PROTOTYPE" | "PLANNED";
+  status: "LIVE" | "DELIVERED" | "PROTOTYPE" | "IN PROGRESS" | "PLANNED";
   role: string;
   stack: string[];
   problem: string;
@@ -182,13 +182,13 @@ export const projects: Project[] = [
       ],
     },
   },
-  // ---- Planned: written from the project briefs. No results are claimed until they are built. ----
+  // ---- In progress: written from the project briefs. No results are claimed until they are built. ----
   {
     id: "clinic-billing",
     code: "M-003",
     title: "Clinic Appointment and Billing System",
     summary: "Appointments, patient records and invoicing for a small clinic, in plain PHP 8 with no framework.",
-    status: "PLANNED",
+    status: "IN PROGRESS",
     role: "Full-stack developer",
     stack: ["PHP 8", "MySQL", "PDO", "Sessions"],
     // DRAFT: the problem is inferred from the brief
@@ -212,7 +212,7 @@ export const projects: Project[] = [
       "CSRF tokens on all forms",
       "Input validation and output escaping",
     ],
-    result: "Planned. The build starts soon; progress, screenshots and a live demo will be added here.",
+    result: "In progress. Screenshots and a live demo will be added here.",
     sourceAccess: "request",
   },
   {
@@ -266,24 +266,22 @@ export const projects: Project[] = [
     sourceAccess: "request",
   },
   {
-    id: "invoicing-dashboard",
+    id: "restaurant-ordering",
     code: "M-005",
-    title: "Invoicing Dashboard (React)",
-    summary: "A React front end for the Tallyfern API: dashboard, clients, invoices and expenses.",
+    title: "Restaurant Ordering and Kitchen Board",
+    summary: "Guests scan a QR code to order from their table, and the kitchen screen updates as orders arrive.",
     status: "PLANNED",
-    role: "Frontend developer",
-    stack: ["React", "Vite", "TanStack Query", "React Router", "Recharts", "Zod"],
-    // DRAFT: the problem is inferred from the brief
+    role: "Full-stack developer",
+    stack: ["React", "Laravel", "MySQL", "Sanctum"],
     problem:
-      "An API on its own is hard to use. Freelancers need one clear screen for what is outstanding and what was paid, plus quick ways to add clients and invoices.",
+      "In a busy restaurant, handwritten orders get lost or misread, guests wait to be noticed, and owners do not know which dishes actually sell.",
     built: [
-      "A dashboard with outstanding, paid this month and expenses, and a monthly income against expenses chart.",
-      "Clients with search and an add / edit form, and invoices with status filters.",
-      "An invoice form with dynamic line items and live totals, a detail page with PDF download and a record-payment form.",
-      "Expenses with a category filter, forms that show the API's validation errors, and protected routes with automatic logout.",
-      "Loading, empty and error states on every page, a responsive layout and light and dark mode.",
+      "A mobile menu opened by scanning the table's QR code, with a cart and order status.",
+      "A kitchen board where orders move from new to preparing to ready.",
+      "Menu, table and staff management for the owner, with sold-out switches.",
+      "A daily sales view with best sellers.",
     ],
-    result: "Planned. It is built after the API; a live demo will be added here.",
+    result: "Planned. Not started yet.",
     sourceAccess: "request",
   },
 ];
