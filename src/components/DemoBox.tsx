@@ -57,7 +57,7 @@ export default function DemoBox({ demo }: { demo: Demo }) {
           </table>
           {demo.password ? (
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
-              Password (both accounts):
+              {demo.logins.length > 1 ? "Password (both accounts):" : "Password:"}
               <button
                 type="button"
                 onClick={() => copy(demo.password!)}
