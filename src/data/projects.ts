@@ -26,6 +26,8 @@ export type Project = {
   /** "request" = code stays private; shows a "Request source access" button instead of a GitHub link. */
   sourceAccess?: "request";
   /** Optional "Try it" box for projects with a hosted demo. */
+  /** Editions of a product. `available: false` renders as not yet available. */
+  versions?: { name: string; available: boolean; note: string }[];
   rolesTitle?: string; // heading for the roles panel (default "Who uses it")
   demo?: {
     url: string;
@@ -78,6 +80,11 @@ export const projects: Project[] = [
         { text: "Open Data Tables, search and sort, then export to CSV or Excel." },
       ],
     },
+    versions: [
+      { name: "Core PHP", available: true, note: "PHP 8, no framework. This is the live demo." },
+      { name: "Laravel 13", available: true, note: "Blade port, needs PHP 8.3+. Does not yet include the newest changes such as lite mode and offline icons." },
+      { name: ".NET", available: false, note: "Not available yet." },
+    ],
     rolesTitle: "Who it's for",
     roles: [
       { name: "Admin panels", can: "Start with finished screens and connect your own backend." },

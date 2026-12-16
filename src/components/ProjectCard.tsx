@@ -179,9 +179,29 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                   )}
                 </div>
               </div>
-              {(project.demo || project.roles || project.security || project.highlights) && (
+              {(project.demo || project.versions || project.roles || project.security || project.highlights) && (
                 <div className="space-y-6">
                   {project.demo && <DemoBox demo={project.demo} />}
+                  {project.versions && (
+                    <div className="panel p-5 sm:p-6">
+                      <p className="label">Available versions</p>
+                      <ul className="mt-3 divide-y divide-line">
+                        {project.versions.map((v) => (
+                          <li key={v.name} className="py-3 first:pt-0 last:pb-0">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-display font-bold">{v.name}</span>
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${v.available ? badge.LIVE : badge.PLANNED}`}
+                              >
+                                {v.available ? "Available" : "Not yet"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-sm text-muted">{v.note}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {project.roles && (
                     <div className="panel p-5 sm:p-6">
                       <p className="label">{project.rolesTitle ?? "Who uses it"}</p>
