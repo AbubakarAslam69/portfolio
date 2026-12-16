@@ -26,13 +26,14 @@ export type Project = {
   /** "request" = code stays private; shows a "Request source access" button instead of a GitHub link. */
   sourceAccess?: "request";
   /** Optional "Try it" box for projects with a hosted demo. */
+  rolesTitle?: string; // heading for the roles panel (default "Who uses it")
   demo?: {
     url: string;
     intro: string;
     logins: { as: string; email: string }[];
     password?: string; // shown with a copy button when set
     passwordNote?: string; // fallback text when no password is shown
-    steps: { as: string; text: string }[];
+    steps: { as?: string; text: string }[];
   };
 };
 
@@ -66,13 +67,31 @@ export const projects: Project[] = [
       { src: "/shots/yugen-infographic-violet.webp", alt: "Infographic dashboard in the violet theme", caption: "Infographic dashboard in the Violet theme." },
       { src: "/shots/yugen-command-palette.webp", alt: "Command palette listing theme and layout actions", caption: "Command palette with a live preview pane." },
     ],
+    demo: {
+      url: "https://yugen-dashboard.42web.io/",
+      intro: "Open the live dashboard. No account is needed: it is a front-end demo, and your settings stay in your own browser.",
+      logins: [],
+      steps: [
+        { text: "Click the floating gear button and try a theme, an accent colour or right-to-left." },
+        { text: "Press Ctrl/Cmd + K to jump to any page from the command palette." },
+        { text: "Open Calendar, add an event and reload: it is still there." },
+        { text: "Open Data Tables, search and sort, then export to CSV or Excel." },
+      ],
+    },
+    rolesTitle: "Who it's for",
+    roles: [
+      { name: "Admin panels", can: "Start with finished screens and connect your own backend." },
+      { name: "CRM and client portals", can: "Dashboards, tables, profiles and notifications are already designed." },
+      { name: "Shop back offices", can: "Products, categories, orders, customers and invoices." },
+    ],
     highlights: {
-      title: "Good for",
+      title: "Under the hood",
       items: [
-        "Starting an admin panel without designing screens from scratch",
-        "CRM and client portals",
-        "Shop back offices",
-        "Responsive on desktop, tablet and phone",
+        "Core PHP pages with shared header, sidebar and footer includes",
+        "CSS, JavaScript, fonts and icons bundled locally, with no build step",
+        "Installable app with a service worker and offline page",
+        "Cache busting, compression and browser caching for small servers",
+        "Heavy libraries load only where they are needed",
       ],
     },
     live: "https://yugen-dashboard.42web.io/",

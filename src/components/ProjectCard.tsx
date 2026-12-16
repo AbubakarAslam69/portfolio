@@ -184,7 +184,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                   {project.demo && <DemoBox demo={project.demo} />}
                   {project.roles && (
                     <div className="panel p-5 sm:p-6">
-                      <p className="label">Who uses it</p>
+                      <p className="label">{project.rolesTitle ?? "Who uses it"}</p>
                       <dl className="mt-4 space-y-4">
                         {project.roles.map((r) => (
                           <div key={r.name} className="border-l-2 border-accent pl-3">
