@@ -15,6 +15,8 @@ export type Project = {
   roles?: { name: string; can: string }[];
   /** Optional: short list of security measures worth showing a client. */
   security?: string[];
+  /** Short bullet panel shown beside the case file, e.g. what a template includes. */
+  highlights?: { title: string; items: string[] };
   result: string;
   screenshot?: string; // single image in /public, e.g. "/shots/name.webp"
   /** Several screens: shown as a gallery with thumbnails. Takes priority over `screenshot`. */
@@ -36,8 +38,49 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "hemoglobe",
+    id: "yugen-ui",
     code: "M-001",
+    title: "Yūgen UI Admin Dashboard",
+    summary: "A custom-built admin dashboard template with 59 pages: analytics, CRM, eCommerce, applications, forms, tables and sign-in screens.",
+    status: "LIVE",
+    role: "Front-end developer",
+    stack: ["PHP 8", "Bootstrap", "JavaScript", "PWA"],
+    // DRAFT: the problem is inferred from the README
+    problem:
+      "Every admin panel, CRM or shop back office needs the same screens, and designing them from scratch takes weeks before any real work starts.",
+    built: [
+      "59 pages across four dashboards, eCommerce, chat, calendar, file manager, tables, forms and account screens.",
+      "Eight themes, each in light and dark, with a customize panel for accent colour, radius, density, layout and right-to-left.",
+      "A command palette, keyboard shortcuts, pinned pages and a widget gallery with saved layouts.",
+      "An installable app with an offline page, and a lite mode that switches on automatically for slow computers.",
+      "Searchable documentation inside the product.",
+    ],
+    result: "Live as a front-end demo. It has no database: you connect your own backend for real data and sign-in.",
+    screenshots: [
+      { src: "/shots/yugen-analytics.webp", alt: "Analytics dashboard with KPI cards and activity charts", caption: "Analytics dashboard: KPI cards, charts and widgets." },
+      { src: "/shots/yugen-crm-dark.webp", alt: "CRM dashboard in dark theme with visitor analytics", caption: "CRM dashboard in dark mode." },
+      { src: "/shots/yugen-ecommerce.webp", alt: "eCommerce dashboard with revenue breakdown and sales by category", caption: "eCommerce dashboard: revenue and sales by category." },
+      { src: "/shots/yugen-calendar.webp", alt: "Calendar in month view with events", caption: "Calendar with month, week and day views." },
+      { src: "/shots/yugen-chat-dark-ocean.webp", alt: "Chat application in a dark ocean theme", caption: "Chat screen in the Ocean theme, dark." },
+      { src: "/shots/yugen-data-tables.webp", alt: "Data table with search, filter and export buttons", caption: "Data tables with search, filters and export." },
+      { src: "/shots/yugen-infographic-violet.webp", alt: "Infographic dashboard in the violet theme", caption: "Infographic dashboard in the Violet theme." },
+      { src: "/shots/yugen-command-palette.webp", alt: "Command palette listing theme and layout actions", caption: "Command palette with a live preview pane." },
+    ],
+    highlights: {
+      title: "Good for",
+      items: [
+        "Starting an admin panel without designing screens from scratch",
+        "CRM and client portals",
+        "Shop back offices",
+        "Responsive on desktop, tablet and phone",
+      ],
+    },
+    live: "https://yugen-dashboard.42web.io/",
+    sourceAccess: "request",
+  },
+  {
+    id: "hemoglobe",
+    code: "M-002",
     title: "HemoGlobe",
     summary:
       "Emergency blood logistics: hospitals request blood, blood banks with stock accept, a courier delivers it, and everyone follows the delivery on a live map.",
@@ -116,7 +159,7 @@ export const projects: Project[] = [
   // ---- Planned: written from the project briefs. No results are claimed until they are built. ----
   {
     id: "clinic-billing",
-    code: "M-002",
+    code: "M-003",
     title: "Clinic Appointment and Billing System",
     summary: "Appointments, patient records and invoicing for a small clinic, in plain PHP 8 with no framework.",
     status: "PLANNED",
@@ -148,7 +191,7 @@ export const projects: Project[] = [
   },
   {
     id: "invoicing-api",
-    code: "M-003",
+    code: "M-004",
     title: "Freelancer Invoicing API",
     summary: "A REST API for freelancers to manage clients, invoices, payments and expenses, built with Laravel.",
     status: "PLANNED",
@@ -170,7 +213,7 @@ export const projects: Project[] = [
   },
   {
     id: "invoicing-dashboard",
-    code: "M-004",
+    code: "M-005",
     title: "Invoicing Dashboard (React)",
     summary: "A React front end for the Freelancer Invoicing API: dashboard, clients, invoices and expenses.",
     status: "PLANNED",

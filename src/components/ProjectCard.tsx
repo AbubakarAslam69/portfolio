@@ -179,7 +179,7 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                   )}
                 </div>
               </div>
-              {(project.demo || project.roles || project.security) && (
+              {(project.demo || project.roles || project.security || project.highlights) && (
                 <div className="space-y-6">
                   {project.demo && <DemoBox demo={project.demo} />}
                   {project.roles && (
@@ -193,6 +193,16 @@ export default function ProjectCard({ project, defaultOpen = false }: { project:
                           </div>
                         ))}
                       </dl>
+                    </div>
+                  )}
+                  {project.highlights && (
+                    <div className="panel p-5 sm:p-6">
+                      <p className="label">{project.highlights.title}</p>
+                      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted marker:text-accent">
+                        {project.highlights.items.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                   {project.security && (
