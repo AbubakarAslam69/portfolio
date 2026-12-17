@@ -271,37 +271,6 @@ html.sprite-cursor * {
     repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 40px) bottom / 100% 8px no-repeat,
     repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat;
 }
-@keyframes sweep { to { transform: rotate(360deg); } }
-/* Radar: a conic-gradient sweep with a fading trail. Blips glow as the beam passes
-   (each blip's delay = its bearing / 360 * period) and then fade like phosphor. */
-.radar { --period: 5s; }
-.radar-sweep {
-  position: absolute;
-  inset: 2.5%;
-  border-radius: 9999px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 250deg,
-    color-mix(in srgb, var(--accent) 6%, transparent) 250deg,
-    color-mix(in srgb, var(--accent) 38%, transparent) 358deg,
-    var(--accent) 358.6deg 360deg
-  );
-  animation: sweep var(--period) linear infinite;
-}
-@keyframes sweep { to { transform: rotate(360deg); } }
-@keyframes blip-hit {
-  0% { opacity: 1; transform: scale(1.5); }
-  12% { transform: scale(1); }
-  100% { opacity: 0.08; transform: scale(1); }
-}
-.radar-blip { transform-box: fill-box; transform-origin: center; animation: blip-hit var(--period) linear infinite; }
-@keyframes blip-ring {
-  0% { opacity: 0.8; transform: scale(0.6); }
-  35% { opacity: 0; transform: scale(3.2); }
-  100% { opacity: 0; transform: scale(3.2); }
-}
-.radar-ring { transform-box: fill-box; transform-origin: center; animation: blip-ring var(--period) ease-out infinite; }
-
 /* "Live" wording: a light band sweeps across the text, and the LIVE badge breathes. */
 .live-text {
   background: linear-gradient(100deg, currentColor 0 40%, var(--text) 50%, currentColor 60% 100%) 100% 0 / 300% 100%;

@@ -1,18 +1,9 @@
 import { site } from "@/data/site";
 import { projects } from "@/data/projects";
+import RadarEchoes from "@/components/RadarEchoes";
 import { useClock } from "@/hooks/useClock";
 
-const PERIOD = 5; // seconds per sweep, matches --period in index.css
 const R = 76;
-
-// bearing in degrees clockwise from north, radius as a fraction of the dial
-const contacts = [
-  { bearing: 38, r: 0.62 },
-  { bearing: 112, r: 0.34 },
-  { bearing: 168, r: 0.78 },
-  { bearing: 236, r: 0.5 },
-  { bearing: 304, r: 0.7 },
-];
 
 const pt = (bearing: number, radius: number) => {
   const a = (bearing * Math.PI) / 180;
@@ -23,7 +14,7 @@ function Radar() {
   return (
     <div
       data-cursor="precision"
-      className="radar relative h-36 w-36 shrink-0 sm:h-44 sm:w-44"
+      className="radar relative h-44 w-44 shrink-0 sm:h-52 sm:w-52"
       role="img"
       aria-label="Decorative radar display"
     >
@@ -47,9 +38,9 @@ function Radar() {
         })}
       </svg>
 
-      <div className="radar-sweep" aria-hidden="true" />
+      <RadarEchoes />
 
-      {/* bezel, bearing labels, contacts */}
+      {/* bezel, bearing labels, centre */}
       <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full" aria-hidden="true">
         {Array.from({ length: 72 }).map((_, i) => {
           const d = i * 5;
@@ -68,16 +59,6 @@ function Radar() {
             <text key={l} x={p.x} y={p.y + 2.6} textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill={l === "N" ? "var(--accent)" : "var(--text-muted)"}>
               {l}
             </text>
-          );
-        })}
-        {contacts.map((c) => {
-          const p = pt(c.bearing, R * c.r);
-          const delay = `${(c.bearing / 360) * PERIOD - PERIOD}s`;
-          return (
-            <g key={c.bearing}>
-              <circle className="radar-ring" cx={p.x} cy={p.y} r="3" fill="none" stroke="var(--accent)" style={{ animationDelay: delay }} />
-              <circle className="radar-blip" cx={p.x} cy={p.y} r="2.4" fill="var(--accent)" style={{ animationDelay: delay, filter: "drop-shadow(0 0 3px var(--accent))" }} />
-            </g>
           );
         })}
         <circle cx="80" cy="80" r="2.6" fill="var(--text)" />
