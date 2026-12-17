@@ -250,6 +250,14 @@ export const projects: Project[] = [
       "PDF generation with PHP, JavaScript and remote loading switched off",
     ],
     result: "Live, with a public demo account to try it.",
+    screenshots: [
+      { src: "/shots/tallyfern-dashboard.webp", alt: "Dashboard with income, expenses and outstanding totals and charts", caption: "Dashboard: income against expenses, spending by category and who owes you." },
+      { src: "/shots/tallyfern-invoices.webp", alt: "Invoice list with statuses and balances", caption: "Invoices with status, total and balance, searchable and exportable." },
+      { src: "/shots/tallyfern-invoice.webp", alt: "A single invoice with line items, totals and payments", caption: "One invoice: line items, totals, payments and PDF download." },
+      { src: "/shots/tallyfern-clients.webp", alt: "Client list", caption: "Clients, with column search and CSV or Excel export." },
+      { src: "/shots/tallyfern-expenses.webp", alt: "Expense list with categories and vendors", caption: "Expenses by category and vendor." },
+      { src: "/shots/tallyfern-phone.webp", alt: "Dashboard on a phone", caption: "The dashboard on a phone." },
+    ],
     demo: {
       url: "https://tallyfern.fwh.is/",
       intro: "Try the live app with the demo account. It holds sample data and cannot send email.",
