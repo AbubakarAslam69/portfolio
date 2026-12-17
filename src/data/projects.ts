@@ -214,7 +214,7 @@ export const projects: Project[] = [
       "Role checks on the server for every route",
       "Session timeouts and login throttling",
     ],
-    result: "Live. Accounts are for staff only, so there is no public demo login.",
+    result: "Live, with a public receptionist account to try it.",
     screenshots: [
       { src: "/shots/clinic-dashboard.webp", alt: "Dashboard with appointments today, revenue and outstanding balance", caption: "Dashboard: today's appointments, revenue this month and total owed." },
       { src: "/shots/clinic-patients.webp", alt: "Patient list with search", caption: "Patients, searchable as you type." },
@@ -226,6 +226,17 @@ export const projects: Project[] = [
       { src: "/shots/clinic-invoice-print.webp", alt: "Printable invoice", caption: "Printable invoice, which can also be saved as PDF." },
       { src: "/shots/clinic-login.webp", alt: "Sign-in page", caption: "Staff sign-in." },
     ],
+    demo: {
+      url: "https://clinic-manager.ct.ws/",
+      intro: "Try the live app as the receptionist. Please use made-up patient details only.",
+      logins: [{ as: "Receptionist", email: "reception@clinic.test" }],
+      password: "Reception@12345", // public demo account
+      steps: [
+        { text: "Register a patient, then search for them as you type." },
+        { text: "Book an appointment: only free slots are offered." },
+        { text: "Open an invoice under Billing and view its printable version." },
+      ],
+    },
     live: "https://clinic-manager.ct.ws/",
     sourceAccess: "request",
   },
