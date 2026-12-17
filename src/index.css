@@ -25,6 +25,7 @@
   --warn: #fbbf24;
   --grid: rgb(120 160 255 / 0.06);
   --glow: rgb(34 211 238 / 0.35);
+  color-scheme: dark; /* native scrollbars and form controls follow the theme */
 }
 
 [data-theme="light"] {
@@ -42,6 +43,7 @@
   --warn: #b45309;
   --grid: rgb(15 40 90 / 0.06);
   --glow: rgb(3 105 161 / 0.25);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -103,6 +105,11 @@ body::before {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* The palette input is always focused while open, so its row's border marks focus
+   instead of the global outline (which boxed in the whole field). */
+.palette-input:focus-visible { outline: none; }
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 
 /* ───────── Cursors ─────────
    Static pixel cursors everywhere on mouse devices (also the reduced-motion

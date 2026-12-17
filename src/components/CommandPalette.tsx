@@ -54,6 +54,12 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: Props) 
 
   useEffect(() => setActive(0), [query]);
 
+  // keep the keyboard selection visible when the list has to scroll
+  useEffect(() => {
+    const id = results[active]?.id;
+    if (open && id) document.getElementById(`cmd-${id}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, open, results]);
+
   const run = (c?: Cmd) => {
     if (!c) return;
     onClose();
@@ -96,7 +102,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: Props) 
             onKeyDown={onKeyDown}
             className="w-full max-w-lg overflow-hidden rounded-xl border border-line-strong bg-elev shadow-2xl"
           >
-            <div className="flex items-center gap-3 border-b border-line px-4">
+            <div className="flex items-center gap-3 border-b border-line px-4 focus-within:border-accent">
               <span className="font-mono text-accent" aria-hidden="true">
                 &gt;
               </span>
@@ -110,11 +116,11 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: Props) 
                 aria-expanded="true"
                 aria-controls="cmd-list"
                 aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
-                className="h-12 w-full bg-transparent font-mono text-sm text-ink placeholder:text-muted focus:outline-none"
+                className="palette-input h-12 w-full bg-transparent font-mono text-sm text-ink placeholder:text-muted"
               />
               <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-xs text-muted">esc</kbd>
             </div>
-            <ul id="cmd-list" role="listbox" data-lenis-prevent className="max-h-80 overflow-y-auto p-2">
+            <ul id="cmd-list" role="listbox" data-lenis-prevent className="thin-scroll max-h-[calc(85vh-5rem)] overflow-y-auto p-2">
               {results.length === 0 && <li className="px-3 py-6 text-center text-muted">No matching command</li>}
               {results.map((c, i) => (
                 <li
