@@ -47,7 +47,7 @@ export const projects: Project[] = [
     summary: "A custom-built admin dashboard template with 59 pages: analytics, CRM, eCommerce, applications, forms, tables and sign-in screens.",
     status: "LIVE",
     role: "Front-end developer",
-    stack: ["PHP 8", "Bootstrap", "JavaScript", "PWA"],
+    stack: ["PHP 8.4", "Bootstrap", "JavaScript", "PWA"],
     // DRAFT: the problem is inferred from the README
     problem:
       "Every admin panel, CRM or shop back office needs the same screens, and designing them from scratch takes weeks before any real work starts.",
@@ -81,7 +81,7 @@ export const projects: Project[] = [
       ],
     },
     versions: [
-      { name: "Core PHP", available: true, note: "PHP 8, no framework. This is the live demo." },
+      { name: "Core PHP", available: true, note: "PHP 8.4, no framework. This is the live demo." },
       { name: "Laravel 13", available: true, note: "Blade port, needs PHP 8.4+. Does not yet include the newest changes such as lite mode and offline icons." },
       { name: ".NET 10", available: true, note: "Port built on SDK 10.0.403 with 0 errors. 57 pages render the same HTML as the PHP version, apart from intended changes." },
     ],
