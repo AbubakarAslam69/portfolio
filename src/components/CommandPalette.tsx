@@ -30,7 +30,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: Props) 
       { id: "contact", label: "Open contact", hint: "05", run: jump("contact") },
       { id: "email", label: "Email me", hint: "mailto", run: () => (window.location.href = `mailto:${site.email}`) },
       { id: "github", label: "Open GitHub", hint: "↗", run: () => window.open(site.github, "_blank", "noopener") },
-      { id: "cv", label: "Open résumé (PDF)", hint: "pdf", run: () => window.open(site.resume, "_blank", "noopener") },
+      { id: "cv", label: "Open resume (PDF)", hint: "pdf", run: () => window.open(site.resume, "_blank", "noopener") },
       { id: "theme", label: "Toggle light / dark theme", hint: "theme", run: onToggleTheme },
     ],
     [onToggleTheme],

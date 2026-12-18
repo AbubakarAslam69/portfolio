@@ -92,7 +92,7 @@ export default function Contact() {
               </li>
               <li>
                 <a href={site.resume} className="underline decoration-accent underline-offset-4">
-                  Résumé (PDF)
+                  Resume (PDF)
                 </a>
               </li>
             </ul>
