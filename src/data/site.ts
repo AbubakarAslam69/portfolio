@@ -14,6 +14,6 @@ export const site = {
   formEndpoint: "https://formspree.io/f/mbgyyawy", // e.g. https://formspree.io/f/xxxxxxx  (needs your form id)
   github: "https://github.com/AbubakarAslam69",
   linkedin: "https://www.linkedin.com/in/muhammad-abubakar-aslam-16a161284/",
-  resume: "/Abubakar_Aslam_CV.pdf",
+  resume: "/MAbubakar_Cv.pdf",
   url: "https://abubakar-io.vercel.app"
 };

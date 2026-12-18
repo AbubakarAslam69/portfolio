@@ -119,7 +119,7 @@ export default function Contact() {
               {state === "sending" ? "Sending…" : "Send message"} <span aria-hidden="true">→</span>
             </button>
             <p role="status" aria-live="polite" className="min-h-6 text-sm">
-              {state === "sent" && <span className="text-ok">Message sent. I'll be in touch soon.</span>}
+              {state === "sent" && <span className="text-ok">Message sent.</span>}
               {state === "error" && (
                 <span className="text-warn">
                   Something went wrong. Please email me directly at {site.email}.
