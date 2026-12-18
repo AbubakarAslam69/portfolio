@@ -329,27 +329,24 @@ export const projects: Project[] = [
       "A content security policy that only runs the site's own scripts",
       "Uploaded photos are redrawn before saving",
     ],
-    result: "Live, with demo accounts to try it.",
+    result: "Live, with a demo account to try it.",
     screenshots: [
       { src: "/shots/tablecall-kitchen-board.webp", alt: "Kitchen board with orders in New, Preparing, Ready and Served columns", caption: "Kitchen board: orders move from new to served, with waiting times." },
       { src: "/shots/tablecall-guest-menu.webp", alt: "Guest menu on a phone, showing Table 6 with dishes and prices", caption: "What a guest sees on their phone after scanning the table's code." },
       { src: "/shots/tablecall-menu.webp", alt: "Menu management screen", caption: "Menu management: categories, dishes and sold-out switches." },
       { src: "/shots/tablecall-bills.webp", alt: "Bills screen", caption: "Bills: one per table visit." },
       { src: "/shots/tablecall-reports.webp", alt: "Sales reports screen", caption: "Sales reports from paid bills." },
-      { src: "/shots/tablecall-login.webp", alt: "Staff sign-in page with demo account buttons", caption: "Staff sign-in with one-click demo accounts." },
     ],
     demo: {
       url: "https://tablecall.ct.ws/",
-      intro: "Try the live app with a demo account. The sign-in page has one-click buttons for both.",
+      intro: "Try the live app as kitchen staff. The sign-in page has a one-click demo button.",
       logins: [
-        { as: "Admin", email: "admin@demo.test" },
         { as: "Kitchen", email: "kitchen@demo.test" },
       ],
-      password: "demo1234", // public demo accounts, locked against editing
+      password: "demo1234", // public demo account, locked against editing
       steps: [
         { as: "Kitchen", text: "Move an order along the board, from new to served." },
-        { as: "Admin", text: "Open Tables, then use a table's link on your phone to order as a guest." },
-        { as: "Admin", text: "Settle a bill and check the sales reports." },
+        { as: "Kitchen", text: "Open Bills and mark one as paid." },
       ],
     },
     live: "https://tablecall.ct.ws/",
